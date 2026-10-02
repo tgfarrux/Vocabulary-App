@@ -307,9 +307,6 @@
         border-color: rgba(255, 255, 255, 0.3);
       }
 
-      /* =========================================
-         YANGILANGAN MARKAZIY KITOB ANIMATSIYASI 
-         ========================================= */
       .loader {
         display: flex;
         flex-direction: column;
@@ -322,13 +319,10 @@
         width: 70px;
         height: 95px;
         position: relative;
-        /* Kitob o'ngga va chapga jami 140px bo'ladi, 
-           shu sabab 70px lik divni teng yarmiga suramiz */
         transform: translateX(-35px); 
         margin-bottom: 24px;
       }
 
-      /* Rasmdagi to'q ko'k ramka va chiziqlar o'rni */
       .loader div::after {
         content: "";
         position: absolute;
@@ -336,7 +330,7 @@
         left: -5px;
         width: 150px;
         height: 105px;
-        background: #0284c7; /* To'q ko'k chiziqlar va ramka rangi */
+        background: #0284c7; 
         border-radius: 12px;
         box-shadow: 0 10px 25px rgba(0,0,0,0.3);
       }
@@ -353,7 +347,7 @@
       .loader div ul li {
         position: absolute;
         inset: 0;
-        transform-origin: 100% 50%; /* Kitob markazidan o'ngga ochiladi */
+        transform-origin: 100% 50%;
         animation: flipRight 3.5s ease-in-out infinite;
         transform-style: preserve-3d;
       }
@@ -364,7 +358,6 @@
         display: block;
       }
 
-      /* Har bir varoq uchun uzluksiz ketma-ketlik */
       .loader div ul li:nth-child(1) { animation-delay: 0s; }
       .loader div ul li:nth-child(2) { animation-delay: 0.58s; }
       .loader div ul li:nth-child(3) { animation-delay: 1.16s; }
@@ -373,21 +366,9 @@
       .loader div ul li:nth-child(6) { animation-delay: 2.91s; }
 
       @keyframes flipRight {
-        0% { 
-          transform: rotateY(0deg); 
-          color: #38bdf8; /* Chap betdagi varaq rangi (Sky Blue) */
-          z-index: 6; 
-        }
-        50% { 
-          transform: rotateY(180deg); 
-          color: #7dd3fc; /* O'ng betga o'tgandagi yorqinroq ko'k rang */
-          z-index: 1; 
-        }
-        100% { 
-          transform: rotateY(180deg); 
-          color: #7dd3fc; 
-          z-index: 0; 
-        }
+        0% { transform: rotateY(0deg); color: #38bdf8; z-index: 6; }
+        50% { transform: rotateY(180deg); color: #7dd3fc; z-index: 1; }
+        100% { transform: rotateY(180deg); color: #7dd3fc; z-index: 0; }
       }
 
       .loader span {
@@ -405,7 +386,6 @@
         from { opacity: 0.7; text-shadow: 0 0 8px rgba(56,189,248,0.2); }
         to { opacity: 1; text-shadow: 0 0 18px rgba(56,189,248,0.7); }
       }
-      /* ========================================= */
 
       .splash-screen {
         position: fixed; inset: 0; background: var(--background); z-index: 99999;
@@ -1244,11 +1224,17 @@
         quizBanner.classList.toggle('hidden', ready.length < 10);
       }
 
+      // =========================================
+      // YANGI QO'SHILGAN SO'ZGA OID RASM DIZAYNI
+      // =========================================
       function cardHtml(w){
         const isUzEn = w.dir === 'uz-en';
         const mainTitle = isUzEn ? w.uz : w.en;
         const subTitle = isUzEn ? w.en : w.uz;
         const headwordFallback = mainTitle || w.en || w.uz;
+        
+        // AI rasm generatsiya qilishi uchun faqat inglizcha so'z olinadi
+        const imgWord = w.en || mainTitle; 
 
         if(w.status === 'loading'){
           return `<article class="glass flex items-center justify-between rounded-lg p-3 opacity-60 text-xs">
@@ -1265,24 +1251,37 @@
         }
         return `
           <article class="glass flex items-center gap-3 rounded-lg p-3">
-            <button type="button" onclick="speakWord('${escapeJs(w.en)}')"
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground transition-transform active:scale-90"
-              style="background:var(--muted)">
-              <svg class="icon" style="width:1rem;height:1rem" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
-            </button>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
+            
+            <!-- AI IMAGE BOX -->
+            <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-white/10 bg-slate-800 flex items-center justify-center">
+              <div class="absolute inset-0 animate-pulse bg-white/5"></div>
+              <img src="https://image.pollinations.ai/prompt/A%20simple%20aesthetic%20icon%20representing%20the%20word%20%22${encodeURIComponent(imgWord)}%22,%20dark%20mode?width=150&height=150&nologo=true"
+                   class="absolute inset-0 w-full h-full object-cover z-10" 
+                   loading="lazy" alt="icon"
+                   onload="this.previousElementSibling.style.display='none'"
+                   onerror="this.style.display='none'">
+            </div>
+
+            <!-- WORD INFO -->
+            <div class="min-w-0 flex-1 py-1">
+              <div class="flex items-center gap-2 mb-0.5">
                 <h3 class="truncate text-base font-bold text-foreground">${escapeHtml(mainTitle)}</h3>
+                <button type="button" onclick="speakWord('${escapeJs(w.en)}')"
+                  class="flex items-center justify-center text-gold transition-transform active:scale-90 hover:opacity-70">
+                  <svg class="icon" style="width:1.15rem;height:1.15rem" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+                </button>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold" style="background:var(--muted)">${escapeHtml(w.partOfSpeech || 'so\'z')}</span>
               </div>
-              <p class="truncate text-sm text-rose-300 font-semibold">${escapeHtml(subTitle)} · <span class="italic text-muted-foreground">${escapeHtml(w.transcription || '')}</span></p>
-              ${w.example ? `<p class="text-xs text-muted-foreground italic border-l-2 border-gold pl-2 mt-1">${escapeHtml(w.example)}</p>` : ''}
+              <p class="truncate text-sm text-rose-300 font-semibold leading-tight">${escapeHtml(subTitle)} · <span class="italic text-muted-foreground">${escapeHtml(w.transcription || '')}</span></p>
+              ${w.example ? `<p class="text-[11px] text-muted-foreground italic border-l-2 border-gold pl-2 mt-1.5 leading-snug">${escapeHtml(w.example)}</p>` : ''}
             </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button onclick="toggleMemorized('${w.id}')" class="p-1 text-gold">
+
+            <!-- ACTIONS -->
+            <div class="flex flex-col gap-2 shrink-0 items-center justify-center border-l border-white/5 pl-2">
+              <button onclick="toggleMemorized('${w.id}')" class="p-1.5 text-gold transition-transform active:scale-90 bg-white/5 rounded-full">
                 ${w.memorized ? '<svg class="icon" style="color:var(--gold)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' : '↺'}
               </button>
-              <button onclick="deleteWord('${w.id}')" class="p-1 text-rose-400 font-bold">✕</button>
+              <button onclick="deleteWord('${w.id}')" class="p-1.5 text-rose-400 font-bold transition-transform active:scale-90 bg-white/5 rounded-full">✕</button>
             </div>
           </article>`;
       }
