@@ -1232,9 +1232,6 @@
         const mainTitle = isUzEn ? w.uz : w.en;
         const subTitle = isUzEn ? w.en : w.uz;
         const headwordFallback = mainTitle || w.en || w.uz;
-        
-        // AI rasm generatsiya qilishi uchun faqat inglizcha so'z olinadi
-        const imgWord = w.en || mainTitle; 
 
         if(w.status === 'loading'){
           return `<article class="glass flex items-center justify-between rounded-lg p-3 opacity-60 text-xs">
@@ -1251,16 +1248,27 @@
         }
         return `
           <article class="glass flex items-center gap-3 rounded-lg p-3">
-            
-            <!-- AI IMAGE BOX -->
-            <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-white/10 bg-slate-800 flex items-center justify-center">
-              <div class="absolute inset-0 animate-pulse bg-white/5"></div>
-              <img src="https://image.pollinations.ai/prompt/A%20simple%20aesthetic%20icon%20representing%20the%20word%20%22${encodeURIComponent(imgWord)}%22,%20dark%20mode?width=150&height=150&nologo=true"
-                   class="absolute inset-0 w-full h-full object-cover z-10" 
-                   loading="lazy" alt="icon"
-                   onload="this.previousElementSibling.style.display='none'"
-                   onerror="this.style.display='none'">
+            <button type="button" onclick="speakWord('${escapeJs(w.en)}')"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground transition-transform active:scale-90"
+              style="background:var(--muted)">
+              <svg class="icon" style="width:1rem;height:1rem" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <h3 class="truncate text-base font-bold text-foreground">${escapeHtml(mainTitle)}</h3>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold" style="background:var(--muted)">${escapeHtml(w.partOfSpeech || 'so\'z')}</span>
+              </div>
+              <p class="truncate text-sm text-rose-300 font-semibold">${escapeHtml(subTitle)} · <span class="italic text-muted-foreground">${escapeHtml(w.transcription || '')}</span></p>
+              ${w.example ? `<p class="text-xs text-muted-foreground italic border-l-2 border-gold pl-2 mt-1">${escapeHtml(w.example)}</p>` : ''}
             </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="toggleMemorized('${w.id}')" class="p-1 text-gold">
+                ${w.memorized ? '<svg class="icon" style="color:var(--gold)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' : '↺'}
+              </button>
+              <button onclick="deleteWord('${w.id}')" class="p-1 text-rose-400 font-bold">✕</button>
+            </div>
+          </article>`;
+      }
 
             <!-- WORD INFO -->
             <div class="min-w-0 flex-1 py-1">
